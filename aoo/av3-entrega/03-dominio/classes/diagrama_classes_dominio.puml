@@ -1,0 +1,320 @@
+﻿@startuml diagrama_classes_dominio
+title Diagrama de Classes de Domínio
+
+skinparam dpi 300
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  ArrowColor #475569
+  ArrowThickness 2
+  FontColor #0F172A
+}
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  FontColor #0F172A
+}
+
+package "Identidade e acesso" as Identidade {
+  abstract class Usuario {
+    - id: UUID
+    - nome: String
+    - email: String
+    - cpf: String
+    - senhaHash: String
+    - ativo: Boolean
+    - bloqueado: Boolean
+    - motivoBloqueio: String [0..1]
+    - criadoEm: DateTime
+    + autenticar(senhaInformada: String): Boolean
+    + alterarSenhaHash(novoHash: String): void
+    + ativar(): void
+    + desativar(): void
+    + bloquear(motivo: String): void
+    + desbloquear(): void
+    + verificarPermissao(acao: String): Boolean
+    + adicionarPerfil(perfil: Perfil): void
+  }
+
+  class Perfil {
+    - id: UUID
+    - nome: String
+    - descricao: String
+    + conceder(permissao: Permissao): void
+    + revogar(permissao: Permissao): void
+    + permite(acao: String): Boolean
+  }
+
+  class Permissao {
+    - id: UUID
+    - acao: String
+    - descricao: String
+    + correspondeA(acao: String): Boolean
+  }
+
+  Usuario "0..*" o-- "1..*" Perfil : possui >
+  Perfil "0..*" o-- "1..*" Permissao : reúne >
+}
+
+package "Administração" as Administracao {
+  class Administrador {
+    - cargo: String
+    + ativarUsuario(usuario: Usuario): void
+    + bloquearUsuario(usuario: Usuario, motivo: String): void
+    + auditar(acao: String, recurso: String, detalhes: String): RegistroAuditoria
+  }
+
+  class RegistroAuditoria {
+    - id: UUID
+    - dataHora: DateTime
+    - acao: String
+    - recurso: String
+    - detalhes: String
+    + pertenceAoPeriodo(inicio: DateTime, fim: DateTime): Boolean
+    + descrever(): String
+  }
+
+  Administrador --|> Usuario
+  RegistroAuditoria "0..*" --> "1" Usuario : registra autor >
+}
+
+package "Psicólogos" as Psicologos {
+  class Psicologo {
+    - crp: String
+    + validarCRP(): Boolean
+    + adicionarAbordagem(abordagem: Abordagem): void
+    + removerAbordagem(abordagem: Abordagem): void
+    + vincularArea(area: AreaAtuacao): void
+    + atuaNaArea(area: AreaAtuacao): Boolean
+  }
+
+  class Abordagem {
+    - id: UUID
+    - nome: String
+    - descricao: String
+    + compativelCom(termo: String): Boolean
+    + corrigirDescricao(novaDescricao: String): void
+  }
+
+  class AreaAtuacao {
+    - id: UUID
+    - nome: String
+    - descricao: String
+    + validar(): Boolean
+    + correspondeA(nome: String): Boolean
+  }
+
+  Psicologo --|> Usuario
+  Psicologo "0..*" o-- "0..*" Abordagem : adota >
+  Psicologo "0..*" o-- "1..*" AreaAtuacao : atua em >
+}
+package "Clientes/pacientes" as Clientes {
+  class ClientePaciente {
+    - dataNascimento: Date [0..1]
+    - telefone: String [0..1]
+    - situacao: SituacaoCadastral
+    + ativarCadastro(): void
+    + inativarCadastro(): void
+    + verificarMaioridade(dataReferencia: Date): Boolean
+    + criarVinculo(psicologo: Psicologo): VinculoProfissional
+    + encerrarVinculo(vinculo: VinculoProfissional, dataFim: Date): void
+  }
+
+  class VinculoProfissional {
+    - id: UUID
+    - dataInicio: Date
+    - dataFim: Date [0..1]
+    - ativo: Boolean
+    + ativar(): void
+    + encerrar(dataFim: Date): void
+    + estaVigente(dataReferencia: Date): Boolean
+  }
+
+  enum SituacaoCadastral {
+    PENDENTE
+    ATIVO
+    INATIVO
+  }
+
+  ClientePaciente --|> Usuario
+  ClientePaciente "1" *-- "0..*" VinculoProfissional : possui >
+  VinculoProfissional "0..*" --> "1" Psicologo : referencia >
+}
+
+package "Agenda" as Agenda {
+  class Disponibilidade {
+    - id: UUID
+    - diaSemana: DiaSemana
+    - horaInicio: LocalTime
+    - horaFim: LocalTime
+    - ativa: Boolean
+    + ativar(): void
+    + desativar(): void
+    + validarHorario(): Boolean
+    + contem(inicio: DateTime, fim: DateTime): Boolean
+  }
+
+  class Agendamento {
+    - id: UUID
+    - inicio: DateTime
+    - fim: DateTime
+    - estado: EstadoAgendamento
+    - motivoCancelamento: String [0..1]
+    - criadoEm: DateTime
+    + confirmar(): void
+    + cancelar(motivo: String): void
+    + reagendar(novoInicio: DateTime, novoFim: DateTime): void
+    + marcarComoRealizado(): void
+    + conflitaCom(outro: Agendamento): Boolean
+    + validarContra(disponibilidade: Disponibilidade): Boolean
+  }
+
+  enum DiaSemana {
+    SEGUNDA
+    TERCA
+    QUARTA
+    QUINTA
+    SEXTA
+    SABADO
+    DOMINGO
+  }
+
+  enum EstadoAgendamento {
+    PENDENTE
+    CONFIRMADO
+    CANCELADO
+    REALIZADO
+  }
+
+  Disponibilidade "0..*" --* "1" Psicologo : agenda semanal de >
+  Agendamento "0..*" --> "1" Psicologo : atribuído a >
+  Agendamento "0..*" --> "1" ClientePaciente : reservado para >
+}
+package "Atendimento" as AtendimentoPkg {
+  class Atendimento {
+    - id: UUID
+    - inicio: DateTime
+    - duracaoMinutos: Integer [0..1]
+    - tipo: TipoAtendimento
+    - situacao: SituacaoAtendimento
+    - motivoCancelamento: String [0..1]
+    + concluir(duracaoMinutos: Integer): void
+    + cancelar(motivo: String): void
+    + adicionarItemHistorico(evento: String, descricaoConceitual: String): ItemHistorico
+    + pertenceAoPsicologo(psicologo: Psicologo): Boolean
+    + pertenceAoCliente(cliente: ClientePaciente): Boolean
+  }
+
+  class ItemHistorico {
+    - id: UUID
+    - dataHora: DateTime
+    - evento: String
+    - descricaoConceitual: String
+    + pertenceAoPeriodo(inicio: DateTime, fim: DateTime): Boolean
+    + descreverEvento(): String
+  }
+
+  enum TipoAtendimento {
+    PRESENCIAL
+    REMOTO
+  }
+
+  enum SituacaoAtendimento {
+    EM_ANDAMENTO
+    CONCLUIDO
+    CANCELADO
+  }
+
+  Atendimento "0..1" --> "1" Agendamento : origina-se de >
+  Atendimento "1" *-- "1..*" ItemHistorico : registra >
+  Atendimento ..> Psicologo : consulta via agendamento >
+  Atendimento ..> ClientePaciente : consulta via agendamento >
+}
+
+package "Inovação\nCentral de Notificações Multicanal" as Inovacao {
+  class Notificacao {
+    - id: UUID
+    - titulo: String
+    - mensagem: String
+    - canal: TipoCanal
+    - situacao: SituacaoNotificacao
+    - envioPrevisto: DateTime
+    - enviadaEm: DateTime [0..1]
+    - motivoFalha: String [0..1]
+    + agendar(envioPrevisto: DateTime): void
+    + marcarComoEnviada(dataHora: DateTime): void
+    + registrarFalha(motivo: String): void
+  }
+
+  interface CanalNotificacao {
+    + enviar(notificacao: Notificacao): Boolean
+    + suporta(destinatario: Usuario): Boolean
+    + canal(): TipoCanal
+  }
+
+  class CanalEmail {
+    - remetente: String
+    + enviar(notificacao: Notificacao): Boolean
+    + suporta(destinatario: Usuario): Boolean
+    + canal(): TipoCanal
+  }
+
+  class CanalPush {
+    - provedor: String
+    + enviar(notificacao: Notificacao): Boolean
+    + suporta(destinatario: Usuario): Boolean
+    + canal(): TipoCanal
+  }
+
+  enum TipoCanal {
+    EMAIL
+    PUSH
+  }
+
+  enum SituacaoNotificacao {
+    AGENDADA
+    ENVIADA
+    FALHA
+  }
+
+  Notificacao "0..*" --> "1" Usuario : destina-se a >
+  Notificacao ..> CanalNotificacao : utiliza >
+  CanalEmail ..|> CanalNotificacao
+  CanalPush ..|> CanalNotificacao
+}
+
+note right of Usuario
+  E-mail e CPF são únicos.
+  A senha informada apenas transita em memória;
+  somente senhaHash pode ser persistida.
+end note
+
+note bottom of Agendamento
+  O fim deve ser posterior ao início.
+  Não pode haver sobreposição para o mesmo psicólogo
+  ou cliente/paciente. Cancelamento exige motivo.
+end note
+
+note bottom of Atendimento
+  Psicólogo e cliente são obtidos pelo Agendamento,
+  evitando referências persistentes redundantes.
+end note
+
+note bottom of ItemHistorico
+  Registro estritamente conceitual e fictício:
+  não armazenar dados clínicos reais de pacientes.
+end note
+
+note bottom of Notificacao
+  Central de Notificações Multicanal.
+  Inovação referencia somente Usuario, de Identidade
+  e acesso, permitindo notificar qualquer perfil.
+  A integração com Agenda ocorre na camada de Aplicação.
+end note
+
+@enduml

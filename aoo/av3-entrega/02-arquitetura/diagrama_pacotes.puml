@@ -1,0 +1,71 @@
+@startuml diagrama_pacotes
+!pragma layout smetana
+title Diagrama de Pacotes
+
+skinparam backgroundColor #FFFFFF
+skinparam titleFontColor #000000
+skinparam titleFontSize 24
+skinparam titleFontStyle bold
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+  FontSize 18
+  BorderThickness 1.4
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #CBD5E1
+  FontColor #475569
+  FontSize 13
+}
+skinparam linetype ortho
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #475569
+skinparam ArrowFontSize 12
+
+package "Apresentação" as Apresentacao <<layer>> #EAF3FF {
+  package "Interfaces\nAdministrador · Psicólogo\nAtendente · Cliente/paciente" as Interfaces {}
+}
+
+package "Aplicação" as Aplicacao <<layer>> #F1EDFF {
+  package "Controladores" as Controladores {}
+  package "Serviços de Casos de Uso" as ServicosAplicacao {}
+}
+
+package "Domínio" as Dominio <<layer>> #ECF8F1 {
+  package "Identidade e acesso" as Identidade {}
+  package "Administração" as Administracao {}
+  package "Psicólogos" as Psicologos {}
+  package "Clientes/pacientes" as Clientes {}
+  package "Inovação" as Inovacao {}
+  package "Agenda" as Agenda {}
+  package "Atendimento" as Atendimento {}
+
+  Administracao -left-> Identidade : <<use>>
+  Psicologos -up-> Identidade : <<use>>
+  Clientes -up-> Identidade : <<use>>
+  Inovacao -up-> Identidade : <<use>>
+  Clientes -left-> Psicologos : <<use>>
+  Agenda -up-> Psicologos : <<use>>
+  Agenda -up-> Clientes : <<use>>
+  Atendimento -up-> Psicologos : <<use>>
+  Atendimento -up-> Clientes : <<use>>
+  Atendimento -up-> Agenda : <<use>>
+
+}
+
+package "Infraestrutura" as Infraestrutura <<layer>> #FFF4E5 {
+  package "Persistência" as Persistencia {}
+  package "Serviços Externos" as ServicosExternos {}
+}
+
+Apresentacao ..> Aplicacao : <<use>>
+Aplicacao ..> Dominio : <<use>>
+Infraestrutura ..> Dominio : <<use>>\n(implementação de interfaces)
+
+@enduml

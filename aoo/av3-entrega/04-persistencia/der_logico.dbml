@@ -1,0 +1,279 @@
+Project DER_Logico_Plataforma_Psicologos {
+  database_type: 'PostgreSQL'
+  Note: 'DER lógico normalizado até 3FN. Exclusão física de históricos é proibida por regra de negócio.'
+}
+
+enum SituacaoCadastral {
+  PENDENTE
+  ATIVO
+  INATIVO
+}
+
+enum DiaSemana {
+  SEGUNDA
+  TERCA
+  QUARTA
+  QUINTA
+  SEXTA
+  SABADO
+  DOMINGO
+}
+
+enum EstadoAgendamento {
+  PENDENTE
+  CONFIRMADO
+  CANCELADO
+  REALIZADO
+}
+
+enum TipoAtendimento {
+  PRESENCIAL
+  REMOTO
+}
+
+enum SituacaoAtendimento {
+  EM_ANDAMENTO
+  CONCLUIDO
+  CANCELADO
+}
+
+enum TipoCanal {
+  EMAIL
+  PUSH
+}
+
+enum SituacaoNotificacao {
+  AGENDADA
+  ENVIADA
+  FALHA
+}
+
+// Pacote: Identidade e acesso
+Table Usuario {
+  id uuid [pk, not null]
+  nome varchar(150) [not null]
+  email varchar(254) [not null, unique]
+  cpf char(11) [not null, unique, note: 'Armazenar somente os 11 dígitos, em formato canônico.']
+  senhaHash varchar(255) [not null, note: 'Somente hash criptográfico; senha em texto puro é proibida.']
+  ativo boolean [not null]
+  bloqueado boolean [not null]
+  motivoBloqueio varchar(500) [null]
+  criadoEm timestamptz [not null]
+
+  Note: 'Superclasse abstrata no domínio. Inativação e bloqueio substituem a exclusão física.'
+}
+// Pacote: Administração — especialização Joined de Usuario
+Table Administrador {
+  id uuid [pk, not null]
+  cargo varchar(100) [not null]
+}
+
+// Pacote: Psicólogos — especialização Joined de Usuario
+Table Psicologo {
+  id uuid [pk, not null]
+  crp varchar(20) [not null, unique]
+}
+
+// Pacote: Clientes/pacientes — especialização Joined de Usuario
+Table ClientePaciente {
+  id uuid [pk, not null]
+  dataNascimento date [null]
+  telefone varchar(30) [null]
+  situacao SituacaoCadastral [not null]
+
+  Note: 'A situação cadastral é administrativa e não substitui os controles de acesso em Usuario.'
+}
+
+// Pacote: Identidade e acesso
+Table Perfil {
+  id uuid [pk, not null]
+  nome varchar(100) [not null, unique]
+  descricao text [not null]
+}
+
+Table Permissao {
+  id uuid [pk, not null]
+  acao varchar(100) [not null, unique]
+  descricao text [not null]
+}
+
+// Entidade associativa: resolve Usuario N:M Perfil
+Table UsuarioPerfil {
+  usuarioId uuid [not null]
+  perfilId uuid [not null]
+
+  indexes {
+    (usuarioId, perfilId) [pk]
+  }
+}
+
+// Entidade associativa: resolve Perfil N:M Permissao
+Table PerfilPermissao {
+  perfilId uuid [not null]
+  permissaoId uuid [not null]
+
+  indexes {
+    (perfilId, permissaoId) [pk]
+  }
+}
+
+// Pacote: Administração
+Table RegistroAuditoria {
+  id uuid [pk, not null]
+  dataHora timestamptz [not null]
+  acao varchar(100) [not null]
+  recurso varchar(150) [not null]
+  detalhes text [not null]
+  usuarioId uuid [not null]
+
+  Note: 'Registro histórico; não utilizar exclusão física.'
+}
+// Pacote: Psicólogos
+Table Abordagem {
+  id uuid [pk, not null]
+  nome varchar(150) [not null, unique]
+  descricao text [not null]
+}
+
+Table AreaAtuacao {
+  id uuid [pk, not null]
+  nome varchar(150) [not null, unique]
+  descricao text [not null]
+}
+
+// Entidade associativa: resolve Psicologo N:M Abordagem
+Table PsicologoAbordagem {
+  psicologoId uuid [not null]
+  abordagemId uuid [not null]
+
+  indexes {
+    (psicologoId, abordagemId) [pk]
+  }
+}
+
+// Entidade associativa: resolve Psicologo N:M AreaAtuacao
+Table PsicologoAreaAtuacao {
+  psicologoId uuid [not null]
+  areaAtuacaoId uuid [not null]
+
+  indexes {
+    (psicologoId, areaAtuacaoId) [pk]
+  }
+}
+
+// Pacote: Clientes/pacientes
+Table VinculoProfissional {
+  id uuid [pk, not null]
+  dataInicio date [not null]
+  dataFim date [null]
+  ativo boolean [not null]
+  clientePacienteId uuid [not null]
+  psicologoId uuid [not null]
+
+  Note: 'Classe associativa temporal. Encerrar com dataFim e ativo=false; não excluir o histórico.'
+}
+
+// Pacote: Agenda
+Table Disponibilidade {
+  id uuid [pk, not null]
+  diaSemana DiaSemana [not null]
+  horaInicio time [not null]
+  horaFim time [not null]
+  ativa boolean [not null]
+  psicologoId uuid [not null]
+
+  checks {
+    `horaFim > horaInicio` [name: 'chk_disponibilidade_horario']
+  }
+
+  Note: 'Composição com Psicologo. Horário validado por chk_disponibilidade_horario.'
+}
+
+Table Agendamento {
+  id uuid [pk, not null]
+  inicio timestamptz [not null]
+  fim timestamptz [not null]
+  estado EstadoAgendamento [not null]
+  motivoCancelamento varchar(500) [null]
+  criadoEm timestamptz [not null]
+  psicologoId uuid [not null]
+  clientePacienteId uuid [not null]
+
+  checks {
+    `fim > inicio` [name: 'chk_agendamento_periodo']
+    `estado <> 'CANCELADO' OR (motivoCancelamento IS NOT NULL AND btrim(motivoCancelamento) <> '')` [name: 'chk_agendamento_motivo_cancelamento']
+  }
+
+  Note: 'Período e cancelamento possuem CHECK; a ausência de sobreposição exige controle transacional entre registros.'
+}
+// Pacote: Atendimento
+Table Atendimento {
+  id uuid [pk, not null]
+  inicio timestamptz [not null]
+  duracaoMinutos int [null]
+  tipo TipoAtendimento [not null]
+  situacao SituacaoAtendimento [not null]
+  motivoCancelamento varchar(500) [null]
+  agendamentoId uuid [not null, unique]
+
+  checks {
+    `duracaoMinutos IS NULL OR duracaoMinutos > 0` [name: 'chk_atendimento_duracao_positiva']
+    `situacao <> 'CANCELADO' OR (motivoCancelamento IS NOT NULL AND btrim(motivoCancelamento) <> '')` [name: 'chk_atendimento_motivo_cancelamento']
+  }
+
+  Note: 'O UNIQUE em agendamentoId implementa 0..1 Atendimento por Agendamento. Duração e cancelamento possuem CHECK.'
+}
+
+Table ItemHistorico {
+  id uuid [pk, not null]
+  dataHora timestamptz [not null]
+  evento varchar(100) [not null]
+  descricaoConceitual text [not null]
+  atendimentoId uuid [not null]
+
+  Note: 'Composição com Atendimento. Conteúdo exclusivamente conceitual; dados clínicos reais são proibidos.'
+}
+
+// Pacote: Inovação — Central de Notificações Multicanal
+Table Notificacao {
+  id uuid [pk, not null]
+  titulo varchar(150) [not null]
+  mensagem text [not null]
+  canal TipoCanal [not null]
+  situacao SituacaoNotificacao [not null]
+  envioPrevisto timestamptz [not null]
+  enviadaEm timestamptz [null]
+  motivoFalha varchar(500) [null]
+  usuarioId uuid [not null]
+
+  Note: 'Pode destinar-se a qualquer especialização de Usuario sem depender de outros pacotes.'
+}
+// Herança Joined: PK da subclasse também é FK da superclasse (1:1)
+Ref fk_administrador_usuario: Usuario.id - Administrador.id [delete: restrict, update: restrict]
+Ref fk_psicologo_usuario: Usuario.id - Psicologo.id [delete: restrict, update: restrict]
+Ref fk_cliente_paciente_usuario: Usuario.id - ClientePaciente.id [delete: restrict, update: restrict]
+
+// Resolução de N:M e demais associações de Identidade e acesso
+Ref fk_usuario_perfil_usuario: Usuario.id < UsuarioPerfil.usuarioId [delete: restrict, update: restrict]
+Ref fk_usuario_perfil_perfil: Perfil.id < UsuarioPerfil.perfilId [delete: restrict, update: restrict]
+Ref fk_perfil_permissao_perfil: Perfil.id < PerfilPermissao.perfilId [delete: restrict, update: restrict]
+Ref fk_perfil_permissao_permissao: Permissao.id < PerfilPermissao.permissaoId [delete: restrict, update: restrict]
+Ref fk_registro_auditoria_usuario: Usuario.id < RegistroAuditoria.usuarioId [delete: restrict, update: restrict]
+
+// Psicólogos e vínculos
+Ref fk_psicologo_abordagem_psicologo: Psicologo.id < PsicologoAbordagem.psicologoId [delete: restrict, update: restrict]
+Ref fk_psicologo_abordagem_abordagem: Abordagem.id < PsicologoAbordagem.abordagemId [delete: restrict, update: restrict]
+Ref fk_psicologo_area_psicologo: Psicologo.id < PsicologoAreaAtuacao.psicologoId [delete: restrict, update: restrict]
+Ref fk_psicologo_area_area: AreaAtuacao.id < PsicologoAreaAtuacao.areaAtuacaoId [delete: restrict, update: restrict]
+Ref fk_vinculo_cliente: ClientePaciente.id < VinculoProfissional.clientePacienteId [delete: restrict, update: restrict]
+Ref fk_vinculo_psicologo: Psicologo.id < VinculoProfissional.psicologoId [delete: restrict, update: restrict]
+
+// Agenda
+Ref fk_disponibilidade_psicologo: Psicologo.id < Disponibilidade.psicologoId [delete: restrict, update: restrict]
+Ref fk_agendamento_psicologo: Psicologo.id < Agendamento.psicologoId [delete: restrict, update: restrict]
+Ref fk_agendamento_cliente: ClientePaciente.id < Agendamento.clientePacienteId [delete: restrict, update: restrict]
+
+// Atendimento e Inovação
+Ref fk_atendimento_agendamento: Agendamento.id - Atendimento.agendamentoId [delete: restrict, update: restrict]
+Ref fk_item_historico_atendimento: Atendimento.id < ItemHistorico.atendimentoId [delete: restrict, update: restrict]
+Ref fk_notificacao_usuario: Usuario.id < Notificacao.usuarioId [delete: restrict, update: restrict]
