@@ -1,0 +1,221 @@
+@startuml diagrama_objetos
+title Diagrama de Objetos — Snapshot em 2026-11-24T10:00:00-03:00
+
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 300
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam linetype ortho
+skinparam object {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A5F
+  FontColor #0F172A
+  ArrowColor #334155
+  ArrowThickness 1.5
+}
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  FontColor #0F172A
+}
+
+' ================================================================
+' IDENTIDADE E ACESSO — Perfis e permissões (Usuario é abstrata)
+' ================================================================
+package "Identidade e acesso" {
+  object "perfilAdmin : Perfil" as perfilAdmin {
+    id = "00000000-0000-4000-8000-000000000004"
+    nome = "Administracao Ficticia"
+    descricao = "Perfil administrativo para demonstracao."
+  }
+  object "perfilPsicologo : Perfil" as perfilPsicologo {
+    id = "00000000-0000-4000-8000-000000000005"
+    nome = "Profissional Ficticio"
+    descricao = "Perfil profissional para demonstracao."
+  }
+  object "perfilCliente : Perfil" as perfilCliente {
+    id = "00000000-0000-4000-8000-000000000006"
+    nome = "Cliente Ficticio"
+    descricao = "Perfil de cliente para demonstracao."
+  }
+  object "permAdmin : Permissao" as permAdmin {
+    id = "00000000-0000-4000-8000-000000000007"
+    acao = "GERENCIAR_USUARIOS"
+    descricao = "Permissao administrativa ficticia."
+  }
+  object "permPsicologo : Permissao" as permPsicologo {
+    id = "00000000-0000-4000-8000-000000000008"
+    acao = "GERENCIAR_AGENDA"
+    descricao = "Permissao profissional ficticia."
+  }
+  object "permCliente : Permissao" as permCliente {
+    id = "00000000-0000-4000-8000-000000000009"
+    acao = "CONSULTAR_AGENDA"
+    descricao = "Permissao de consulta ficticia."
+  }
+}
+
+' ================================================================
+' ADMINISTRAÇÃO — Usuario concreto e trilha de auditoria
+' ================================================================
+package "Administração" {
+  object "admin : Administrador" as admin {
+    id = "00000000-0000-4000-8000-000000000001"
+    nome = "Administrador Ficticio"
+    email = "admin@psicologia.example"
+    cpf = "00000000001"
+    senhaHash = "HASH_FICTICIO_ADMIN_001"
+    ativo = true
+    bloqueado = false
+    motivoBloqueio = null
+    criadoEm = "2026-01-02T08:00:00-03:00"
+    cargo = "Coordenacao Administrativa Ficticia"
+  }
+  object "auditoria : RegistroAuditoria" as auditoria {
+    id = "00000000-0000-4000-8000-000000000010"
+    dataHora = "2026-11-24T08:55:00-03:00"
+    acao = "CONFIRMAR_AGENDAMENTO"
+    recurso = "Agendamento"
+    detalhes = "Confirmacao administrativa ficticia do agendamento."
+  }
+}
+' ================================================================
+' PSICÓLOGOS — Usuario concreto, abordagem e área de atuação
+' ================================================================
+package "Psicólogos" {
+  object "psicologo : Psicologo" as psicologo {
+    id = "00000000-0000-4000-8000-000000000002"
+    nome = "Psicologo Ficticio"
+    email = "psicologo@psicologia.example"
+    cpf = "00000000002"
+    senhaHash = "HASH_FICTICIO_PSICOLOGO_001"
+    ativo = true
+    bloqueado = false
+    motivoBloqueio = null
+    criadoEm = "2026-01-03T08:00:00-03:00"
+    crp = "CRP-FICT-0001"
+  }
+  object "abordagem : Abordagem" as abordagem {
+    id = "00000000-0000-4000-8000-000000000011"
+    nome = "Abordagem Demonstrativa"
+    descricao = "Catalogo ficticio usado apenas no snapshot."
+  }
+  object "area : AreaAtuacao" as area {
+    id = "00000000-0000-4000-8000-000000000012"
+    nome = "Clinica"
+    descricao = "Area de atuacao ficticia para demonstracao."
+  }
+}
+
+' ================================================================
+' CLIENTES/PACIENTES — Usuario concreto e vínculo temporal ativo
+' ================================================================
+package "Clientes/pacientes" {
+  object "cliente : ClientePaciente" as cliente {
+    id = "00000000-0000-4000-8000-000000000003"
+    nome = "Cliente Ficticio"
+    email = "cliente@psicologia.example"
+    cpf = "00000000003"
+    senhaHash = "HASH_FICTICIO_CLIENTE_001"
+    ativo = true
+    bloqueado = false
+    motivoBloqueio = null
+    criadoEm = "2026-01-04T08:00:00-03:00"
+    dataNascimento = null
+    telefone = null
+    situacao = ATIVO
+  }
+  object "vinculo : VinculoProfissional" as vinculo {
+    id = "00000000-0000-4000-8000-000000000013"
+    dataInicio = "2026-01-10"
+    dataFim = null
+    ativo = true
+  }
+}
+
+' ================================================================
+' AGENDA — Intervalo válido e agendamento realizado
+' ================================================================
+package "Agenda" {
+  object "disponibilidade : Disponibilidade" as disponibilidade {
+    id = "00000000-0000-4000-8000-000000000014"
+    diaSemana = TERCA
+    horaInicio = "08:00:00"
+    horaFim = "12:00:00"
+    ativa = true
+  }
+  object "agendamento : Agendamento" as agendamento {
+    id = "00000000-0000-4000-8000-000000000015"
+    inicio = "2026-11-24T09:00:00-03:00"
+    fim = "2026-11-24T10:00:00-03:00"
+    estado = REALIZADO
+    motivoCancelamento = null
+    criadoEm = "2026-11-20T14:00:00-03:00"
+  }
+}
+' ================================================================
+' ATENDIMENTO — Realização concluída e histórico apenas conceitual
+' ================================================================
+package "Atendimento" {
+  object "atendimento : Atendimento" as atendimento {
+    id = "00000000-0000-4000-8000-000000000016"
+    inicio = "2026-11-24T09:00:00-03:00"
+    duracaoMinutos = 60
+    tipo = PRESENCIAL
+    situacao = CONCLUIDO
+    motivoCancelamento = null
+  }
+  object "itemAbertura : ItemHistorico" as itemAbertura {
+    id = "00000000-0000-4000-8000-000000000017"
+    dataHora = "2026-11-24T09:00:00-03:00"
+    evento = "ABERTURA_ADMINISTRATIVA"
+    descricaoConceitual = "Abertura administrativa da sessao ficticia."
+  }
+}
+
+' ================================================================
+' INOVAÇÃO — Somente o estado persistente; Strategy não é instanciada
+' ================================================================
+package "Inovação — Central de Notificações Multicanal" {
+  object "notificacao : Notificacao" as notificacao {
+    id = "00000000-0000-4000-8000-000000000018"
+    titulo = "Aviso Administrativo Ficticio"
+    mensagem = "Mensagem conceitual para demonstracao."
+    canal = EMAIL
+    situacao = AGENDADA
+    envioPrevisto = "2026-11-24T10:05:00-03:00"
+    enviadaEm = null
+    motivoFalha = null
+  }
+}
+
+' ================================================================
+' LINKS — Instâncias das associações do modelo de classes
+' ================================================================
+admin -- perfilAdmin : possui
+perfilAdmin -- permAdmin : reúne
+psicologo -- perfilPsicologo : possui
+perfilPsicologo -- permPsicologo : reúne
+cliente -- perfilCliente : possui
+perfilCliente -- permCliente : reúne
+auditoria -- admin : autor
+
+psicologo -- abordagem : adota
+psicologo -- area : atua em
+cliente -- vinculo : possui
+vinculo -- psicologo : referencia
+
+disponibilidade -- psicologo : agenda semanal
+agendamento -- psicologo : atribuído a
+agendamento -- cliente : reservado para
+
+atendimento -- agendamento : origina-se de
+atendimento -- itemAbertura : registra
+notificacao -- cliente : destina-se a
+
+footer Todos os dados são fictícios e não funcionais. Nenhum dado clínico real é representado.
+@enduml
