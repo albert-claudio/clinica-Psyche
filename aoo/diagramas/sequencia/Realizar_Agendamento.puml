@@ -1,0 +1,41 @@
+@startuml Realizar_Agendamento
+title Diagramas de Sequência
+autonumber
+actor "Psicólogo" as Psi
+participant "Sistema" as Sis
+participant "agenda : Agenda" as Ag
+participant "consulta : Consulta" as Con
+
+Psi -> Sis : consultar_agenda()
+Sis -> Ag : obter consultas do dia (atributo consultas)
+Ag --> Sis : consultas : List
+Sis --> Psi : lista de consultas do dia
+Psi -> Sis : realizar_atendimento(consulta)
+Sis -> Con : verificar_status()
+Con --> Sis : status
+alt status == Agendada
+  Sis -> Con : status = Em atendimento
+  Sis --> Psi : atendimento iniciado
+  note across #FFF9C4 : sessão de atendimento
+  Psi -> Sis : registrar_atendimento(consulta, anotações)
+  Sis -> Con : status = Realizada + anotações
+  Con --> Sis : registro salvo
+  Sis -> Ag : concluir_agendamento(consulta)
+  Ag -> Ag : marca horário como concluído
+  Ag --> Sis : agenda atualizada
+  Sis --> Psi : atendimento registrado com sucesso
+else status inválido (cancelada ou já realizada)
+  Sis --> Psi : erro: consulta não pode ser atendida
+end
+
+legend bottom left
+Realizar Atendimento
+O Psicólogo abre a agenda com consultar_agenda() e escolhe uma
+consulta. Em realizar_atendimento(), o Sistema confere com
+verificar_status() se ela pode ser atendida. Durante a sessão a consulta fica
+Em atendimento. No fim, registrar_atendimento() grava as anotações e
+marca a consulta como Realizada, e a Agenda fecha o ciclo com
+concluir_agendamento(). A Consulta cuida do estado clínico, a Agenda da
+ocupação do tempo.
+endlegend
+@enduml

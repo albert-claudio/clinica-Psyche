@@ -1,0 +1,17 @@
+@startuml Casos_de_Uso_03
+left to right direction
+skinparam shadowing false
+actor "Usuário:\nPsciólogo" as Psicologo
+rectangle " " {
+  usecase "Fazer\nLogin" as UC1
+  usecase "Consultar\nAgenda" as UC2
+  usecase "Registrar\nAtendimento" as UC3
+  usecase "Realizar\nAtendimento" as UC4
+  usecase "Verificar\nStatus do\nAgendamento" as UC5
+}
+Psicologo -- UC1
+Psicologo -- UC2
+Psicologo -- UC3
+Psicologo -- UC4
+Psicologo -- UC5
+@enduml

@@ -1,0 +1,41 @@
+@startuml Diagrama_de_Componentes
+title Diagrama de Componentes - Clínica de Psicologia
+skinparam shadowing false
+skinparam defaultTextAlignment center
+caption Cada componente oferece uma interface (rótulo da seta). A seta sai de quem requer e aponta para quem fornece.
+
+rectangle "«component»\n**Portal do Cliente**" as Portal #9BE3FF
+rectangle "«component»\n**Painel da Clínica**\nAtendente, Psicólogo, Admin" as Painel #9BE3FF
+
+rectangle "«component»\n**Autenticação**\n**IAutenticacao**" as Aut #FFE56B
+rectangle "«component»\n**Agendamento**\n\n**IAgendamento**\n**IAgenda**" as Agend #FFE56B
+rectangle "«component»\n**Atendimento**\n**Clínico**\n\n**IAtendimento**" as Atend #FFE56B
+rectangle "«component»\n**Gestão de**\n**Usuários**\n\n**IGestaoUsuarios**" as Gest #FFE56B
+rectangle "«component»\n**Auditoria**\n\n**IAuditoria**" as Aud #FFE56B
+rectangle "«database»\n**Banco de Dados**\n**IPersistência**" as DB #DCDCD6
+
+Aut -[hidden]right- Agend
+Agend -[hidden]right- Atend
+Atend -[hidden]right- Gest
+Gest -[hidden]right- Aud
+Portal -[#BBBBBB]down-> Aut
+Portal -[#BBBBBB]down-> Agend
+Painel -[#BBBBBB]down-> Aut
+Painel -[#BBBBBB]down-> Agend
+Painel -[#BBBBBB]down-> Atend
+Painel -[#BBBBBB]down-> Gest
+Painel -[#BBBBBB]down-> Aud
+
+Atend -[#BBBBBB]left-> Agend : IAgenda
+
+Aut -[#B8860B,bold]-> Aud
+Agend -[#B8860B,bold]-> Aud
+Atend -[#B8860B,bold]-> Aud
+Gest -[#B8860B,bold]-> Aud
+
+Aut -[#BBBBBB,dotted]down-> DB
+Agend -[#BBBBBB,dotted]down-> DB
+Atend -[#BBBBBB,dotted]down-> DB
+Gest -[#BBBBBB,dotted]down-> DB
+Aud -[#BBBBBB,dotted]down-> DB
+@enduml

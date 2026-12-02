@@ -1,0 +1,31 @@
+@startuml Casos_de_Uso_02
+left to right direction
+skinparam shadowing false
+actor "Usuário:\nAtendente" as Atendente
+actor "Usuário:\nAdminstrador" as Administrador
+rectangle "Sistema para Clínica de Psicologia" {
+  usecase "Fazer Login" as UC1
+  usecase "Agendar\nConsulta" as UC2
+  usecase "Verificar\nConsulta" as UC3
+  usecase "Cancelar\nHorário" as UC4
+  usecase "Remarcar\nHorário" as UC5
+  usecase "Adicionar\nUsuário" as UC6
+  usecase "Remover\nUsuário" as UC7
+  usecase "Liberar Acesso" as UC8
+  usecase "Bloquear\nAcesso" as UC9
+}
+Atendente -- UC1
+Atendente -- UC2
+Atendente -- UC3
+Atendente -- UC4
+Atendente -- UC5
+UC1 -- Administrador
+UC2 -- Administrador
+UC3 -- Administrador
+UC4 -- Administrador
+UC5 -- Administrador
+UC6 -- Administrador
+UC7 -- Administrador
+UC8 -- Administrador
+UC9 -- Administrador
+@enduml

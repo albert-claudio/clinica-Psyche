@@ -1,0 +1,23 @@
+@startuml Diagrama_de_Comunicacao
+title Diagrama de Comunicação - Agendar Consulta
+skinparam shadowing false
+skinparam nodesep 90
+skinparam ranksep 70
+
+object "Cliente" as Cliente #DCDCD6
+object "Atendente" as Atendente #DCDCD6
+object ":Sistema" as Sistema #FFE56B
+object "agenda : Agenda" as Agenda #FFE56B
+object "consulta : Consulta" as Consulta #FFE56B
+Agenda -[hidden]right- Consulta
+
+Cliente -right- Atendente : → 1: solicita agendamento(data, hora)\n← 1.3: confirma agendamento ou oferece outros horários
+Atendente -down--- Sistema : → 1.1: agendar_consulta(cliente, data, hora)\n← 1.2: consulta agendada ou horário indisponível + sugestões
+Cliente -down--- Sistema : → 2: verificar_consulta()\n← 2.2: dados da consulta
+Sistema -down--- Agenda : → 1.1.1: obter consultas()\n→ 1.1.5 [disponível]: concluir_agendamento(consulta)
+Sistema -down--- Consulta : → 1.1.3 [disponível]: criar(data, hora, Pendente)\n→ 1.1.4 [disponível]: confirmar_consulta()\n→ 2.1: verificar_status()
+
+note right of Sistema : ↻ 1.1.2: verificar disponibilidade(data, hora)
+note right of Agenda : ↻ 1.1.5.1: consultas.add(consulta)
+note right of Consulta : ↻ 1.1.4.1: status = Agendada
+@enduml

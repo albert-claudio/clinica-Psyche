@@ -1,0 +1,24 @@
+@startuml Diagrama_de_Implantacao
+title Diagrama de Implantação- Clínica de Psicologia
+skinparam shadowing false
+skinparam backgroundColor #FFF3B0
+skinparam defaultTextAlignment center
+skinparam node {
+  BackgroundColor #C5D9FF
+  BorderColor #8A8A8A
+}
+left to right direction
+
+node "<<executionEnviroment>>\n**DOCKER**" as Docker {
+  rectangle "**APLICAÇÃO\nJAVA**" as App #C5D9FF
+}
+node "<<device>>\n**DB SERVER**" as DBS {
+  rectangle "**SUPABASE\nCLOUD**" as Sup #C5D9FF
+}
+node "<<device>>\n**WEB SERVICE**" as WS {
+  rectangle "**INTERFACE**" as Itf #C5D9FF
+}
+
+App -- Sup
+App -- Itf : HTTPS / API REST
+@enduml

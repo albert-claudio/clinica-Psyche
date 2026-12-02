@@ -1,0 +1,40 @@
+@startuml Adicionar_Usuario
+title Diagramas de Sequência
+autonumber
+actor "Administrador" as Adm
+participant "Sistema" as Sis
+participant "novo : Atendente (Usuário)" as NA
+participant "novo : Psicólogo (Usuário)" as NP
+participant "novo : Cliente (Usuário)" as NC
+
+Adm -> Sis : adicionar_usuario(tipo, nome, email, dados)
+Sis -> Sis : validar dados e unicidade do email
+alt email já cadastrado ou dados inválidos
+  Sis --> Adm : erro de validação
+else dados válidos
+  alt tipo == Atendente
+    Sis -> NA : criar(id, nome, email, setor, nivel_acesso)
+  else tipo == Psicólogo
+    Sis -> NP : criar(id, nome, email, crp, especialidade, nivel_acesso)
+  else tipo == Cliente
+    Sis -> NC : criar(id, nome, email, telefone, sexo)
+  end
+  Sis -> Sis : persistir usuário
+  opt tipo == Atendente ou Psicólogo
+    Adm -> Sis : liberar_acesso(usuario, nivel_acesso)
+    Sis --> Adm : acesso liberado
+  end
+  Sis -> Sis : usuario.apresentar()
+  Sis --> Adm : usuário cadastrado (dados apresentados)
+end
+
+legend bottom left
+Adicionar Usuário
+Só o Administrador tem adicionar_usuario(). O Sistema valida os dados e a
+unicidade do email antes de criar qualquer objeto. Conforme o tipo,
+instancia Atendente, Psicólogo ou Cliente, subclasses de Usuário que
+herdam id, nome e email e recebem seus atributos próprios. Para
+funcionários, o Administrador chama liberar_acesso() conforme o
+nivel_acesso. O fluxo termina com apresentar(), herdado de Usuário.
+endlegend
+@enduml

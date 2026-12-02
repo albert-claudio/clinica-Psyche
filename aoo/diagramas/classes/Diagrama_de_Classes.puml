@@ -1,0 +1,66 @@
+@startuml Diagrama_de_Classes
+skinparam shadowing false
+skinparam classBackgroundColor #FFF4B8
+skinparam classBorderColor #B8860B
+caption Sistema para Clínica de Psicologia
+
+class "Usuário" as Usuario {
+  -id: int
+  -nome: String
+  -email: String
+  --
+  +apresentar(): void
+}
+class Atendente {
+  -setor: String
+  -nivel_acesso: int
+  --
+  +agendar_consulta(): void
+  +cancelar_consulta(): void
+  +remarcar_consulta(): void
+}
+class Administrador {
+  -nivel_acesso: int
+  --
+  +adicionar_usuario(): void
+  +remover_usuario(): void
+  +liberar_acesso(): void
+  +bloquear_acesso(): void
+}
+class "Psicólogo" as Psicologo {
+  -crp: String
+  -especialidade: String
+  -nivel_acesso: int
+  --
+  +realizar_atendimento(): void
+  +consultar_agenda(): void
+  +registrar_atendimento(): void
+}
+class Cliente {
+  -telefone: String
+  -sexo: String
+  --
+  +verificar_consulta(): void
+}
+class Consulta {
+  -data: Date
+  -hora: Time
+  -status: String
+  --
+  +confirmar_consulta(): void
+  +verificar_status(): void
+}
+class Agenda {
+  -consultas: List
+  --
+  +concluir_agendamento(): void
+}
+
+Atendente "1" -down-|> "1" Usuario
+Administrador "1" -right-|> "1" Usuario
+Cliente -left-|> Usuario
+Psicologo "1" -up-|> "1" Usuario
+Cliente "1" --> "1" Consulta
+Psicologo "1" -- "1" Consulta
+Consulta "1" o-right- "1" Agenda
+@enduml

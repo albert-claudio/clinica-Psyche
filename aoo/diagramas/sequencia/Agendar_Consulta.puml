@@ -1,0 +1,44 @@
+@startuml Agendar_Consulta
+title Diagramas de Sequência
+autonumber
+actor "Cliente" as Cli
+actor "Atendente" as Aten
+participant "Sistema" as Sis
+participant "agenda : Agenda" as Ag
+participant "consulta : Consulta" as Con
+
+Cli -> Aten : solicita agendamento(data, hora)
+Aten -> Sis : agendar_consulta(cliente, data, hora)
+Sis -> Ag : obter consultas (atributo consultas)
+Ag --> Sis : consultas : List
+Sis -> Sis : verificar disponibilidade(data, hora)
+alt horário disponível
+  Sis -> Con : criar(data, hora, status = Pendente)
+  Sis -> Con : confirmar_consulta()
+  Con -> Con : status = Agendada
+  Con --> Sis : confirmação
+  Sis -> Ag : concluir_agendamento(consulta)
+  Ag -> Ag : consultas.add(consulta)
+  Ag --> Sis : agendamento concluído
+  Sis --> Aten : consulta agendada (data, hora, status)
+  Aten --> Cli : confirma agendamento
+else horário indisponível
+  Sis --> Aten : horário indisponível + sugestões
+  Aten --> Cli : informa e oferece outros horários
+end
+note across #FFF9C4 : Verificação posterior pelo Cliente
+Cli -> Sis : verificar_consulta()
+Sis -> Con : verificar_status()
+Con --> Sis : status = Agendada
+Sis --> Cli : dados da consulta
+
+legend bottom left
+Agendar Consulta
+O Cliente pede o horário e o Atendente chama agendar_consulta(). O
+Sistema consulta a lista de consultas da Agenda e verifica disponibilidade.
+Se o horário está livre, a Consulta é criada como Pendente e se confirma
+com confirmar_consulta(), pois controla o próprio status. Só então a
+Agenda registra o compromisso com concluir_agendamento(). Depois, o
+Cliente pode usar verificar_consulta(), que aciona verificar_status().
+endlegend
+@enduml

@@ -1,0 +1,31 @@
+@startuml Diagrama_de_Pacotes
+title Diagrama de Pacotes - Clínica de Psicologia
+skinparam shadowing false
+skinparam packageStyle folder
+caption Organização por domínio. Setas tracejadas indicam dependência (o pacote de origem usa o de destino).
+
+package "Auditoria" #FFE56B {
+  label "RegistroAuditoria*\nappend-only (RNF-003)\n\nregistrar()\nconsultar()" as AudT
+}
+package "Atendimento Clínico" #FFE56B {
+  label "Psicólogo\nrealizar_atendimento()\nregistrar_atendimento()\nconsultar_agenda()" as AtT
+}
+package "Agendamento" #FFE56B {
+  label "Agenda\nConsulta\nAtendente\n\nagendar, cancelar e remarcar\nconsulta" as AgT
+}
+package "Clientes" #FFE56B {
+  label "Cliente\nverificar_consulta()\nsolicitar consulta, cancelamento e\nmudança de horário" as ClT
+}
+package "Controle de Acesso" #DCDCD6 {
+  label "Usuário (classe base)\nAdministrador\n\nfazer_login(), adicionar_usuario(),\nremover_usuario(),\nliberar_acesso(),\nbloquear_acesso()" as CtT
+}
+
+AtT -[dashed]up-> AudT : <<use>>
+AgT -[dashed]up-> AudT : <<use>>
+ClT -[dashed]up-> AudT : <<use>>
+AtT -[dashed]right-> AgT : <<use>>
+ClT -[dashed]left-> AgT : <<use>>
+AtT -[dashed]down-> CtT : <<import>>
+AgT -[dashed]down-> CtT : <<import>>
+ClT -[dashed]down-> CtT : <<import>>
+@enduml

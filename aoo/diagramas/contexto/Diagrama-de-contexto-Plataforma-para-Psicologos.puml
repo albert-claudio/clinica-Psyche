@@ -1,0 +1,26 @@
+@startuml Diagrama-de-contexto-Plataforma-para-Psicologos
+title Diagrama de contexto\nPlataforma para Psicólogos | Entrega 5/5 | Versão 1.0
+skinparam shadowing false
+skinparam defaultTextAlignment center
+left to right direction
+
+rectangle "**Administrador**\n[Ator externo]\nGestão\nadministrativa" as Adm #FFFFFF
+rectangle "**Psicólogo**\n[Ator externo]\nAtuação\nprofissional" as Psi #FFFFFF
+rectangle "Fronteira da plataforma" as F {
+  rectangle "**Plataforma para\nPsicólogos**\n[Sistema sob análise]\nOrganiza a operação administrativa\ne profissional com controle de acesso." as Plat #D6E6FF
+}
+
+Adm --> Plat : Credenciais; cadastros e vínculos; perfis e permissões; solicitações\nde agenda e lista de espera
+Plat --> Adm : Resultados administrativos; agenda e lista de espera;\npainel e metadados de auditoria
+Psi --> Plat : Credenciais; perfil e disponibilidade; agendamentos;\nregistros de atendimento; solicitações de espera
+Plat --> Psi : Clientes/pacientes vinculados; agenda e sugestões\nde encaixe; histórico de atendimentos autorizado
+
+legend bottom
+As setas mostram o sentido da informação. Os atores estão fora da fronteira do sistema.
+**Leitura e limites do diagrama**
+A caixa azul representa toda a plataforma: não há classes, módulos, bancos de dados ou componentes internos.
+Administrador e Psicólogo correspondem aos atores documentados nas entregas de visão e de stakeholders.
+Atendente e Cliente/paciente não possuem acesso direto nesta versão. E-mail, notificações e agenda externa estão fora do escopo;
+por isso não aparecem conectados ao sistema. O perfil administrativo não concede leitura de resumos profissionais.
+endlegend
+@enduml

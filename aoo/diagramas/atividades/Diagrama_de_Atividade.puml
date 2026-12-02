@@ -1,0 +1,37 @@
+@startuml Diagrama_de_Atividade
+title Diagrama de Atividade - Agendamento
+skinparam backgroundColor #FFF3B0
+skinparam shadowing false
+skinparam ActivityBorderColor #B9B9B0
+skinparam ActivityDiamondBackgroundColor #9A4A00
+skinparam ActivityDiamondBorderColor #9A4A00
+
+legend right
+|<#FFD94A>   | Paciente |
+|<#F8D3B0>   | Atendente |
+|<#DDDAFF>   | Sistema |
+endlegend
+
+start
+:Solicita consulta; <<#FFD94A>>
+:Checagem de informações; <<#DCDCD6>>
+repeat
+  :Conferência de Agenda; <<#DCDCD6>>
+  if (Há disponibilidade?) then ( )
+    :Sim; <<#DCDCD6>>
+    break
+  else ( )
+    :Não; <<#DCDCD6>>
+    :Indisponível; <<#DCDCD6>>
+    :Informar Indisponibilidade; <<#DCDCD6>>
+  endif
+repeat while ( ) is ( ) not ( )
+:Selecionar horário; <<#F8D3B0>>
+:Notificar clínico selecionado; <<#DDDAFF>>
+if ( ) then ( )
+  :Cancelar agendamento; <<#F8D3B0>>
+else ( )
+  :Confirmar agendamento; <<#F8D3B0>>
+endif
+stop
+@enduml

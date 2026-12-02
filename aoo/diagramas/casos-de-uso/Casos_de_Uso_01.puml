@@ -1,0 +1,17 @@
+@startuml Casos_de_Uso_01
+left to right direction
+skinparam shadowing false
+actor "Usuário:\nCliente" as Cliente
+rectangle "Sistema para Clínica de Psicologia" {
+  usecase "Fazer Login" as UC1
+  usecase "Solicitar\nConsulta" as UC2
+  usecase "Verificar\nConsulta" as UC3
+  usecase "Solicitar\nCancelamento" as UC4
+  usecase "Solicitar\nMudança de\nHorário" as UC5
+}
+Cliente -- UC1
+Cliente -- UC2
+Cliente -- UC3
+Cliente -- UC4
+Cliente -- UC5
+@enduml

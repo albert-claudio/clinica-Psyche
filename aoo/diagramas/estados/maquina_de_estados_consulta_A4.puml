@@ -1,0 +1,38 @@
+@startuml maquina_de_estados_consulta_A4
+title Diagrama de estados UML - Consulta
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FAEEDA
+  BorderColor #854F0B
+}
+caption Clínica de Psicologia | AV3 Modelagem Orientada a Objetos | Entidade: Consulta (ADR-009, RF-009 a RF-012)
+
+state Pendente
+state Agendada
+state "Em atendimento *" as EmAtendimento
+state Realizada #F1EFE8
+state Cancelada #F1EFE8
+state Ausente #F1EFE8
+
+[*] --> Pendente : agendar_consulta(cliente, data, hora)\n[horário disponível]\n/ criar Consulta(status = Pendente); auditar
+Pendente --> Agendada : confirmar_consulta()\n[horário ainda livre; perfil autorizado]\n/ Agenda.concluir_agendamento(consulta)
+Pendente --> Cancelada : cancelar_consulta()\n[solicitante autorizado]\n/ liberar horário; auditar
+Agendada --> Cancelada : cancelar_consulta()\n[antes do horário agendado]\n/ liberar horário; auditar
+Agendada --> Agendada : remarcar_consulta(novoHorario)\n[novo horário disponível]\n/ atualizar data e hora; auditar
+Agendada --> EmAtendimento : realizar_atendimento()\n[status == Agendada; vínculo ativo]\n/ status = Em atendimento
+Agendada --> Ausente : registrar_ausencia()\n[horário passou; sem início]\n/ status = Ausente; auditar
+EmAtendimento --> Realizada : registrar_atendimento(consulta, anotações)\n[status == Em atendimento]\n/ gravar RegistroAtendimento\n/ marcar horário concluído; auditar
+Cancelada --> [*]
+Realizada --> [*]
+Ausente --> [*]
+
+legend bottom
+**Leitura do diagrama**
+Rótulo da transição: evento(parâmetros) [guarda] / ação. Estados cinza são finais; âmbar são intermediários ou inicial.
+Só a própria Consulta altera seu status; qualquer evento recebido em estado final é rejeitado (ADR-009).
+Transição inválida: p.ex. realizar_atendimento() com status diferente de Agendada retorna 'consulta não pode ser atendida'.
+Cancelar não apaga a consulta: o registro permanece para histórico e auditoria (RNF-008, RNF-003).
+* 'Em atendimento' aparece no diagrama de sequência do psicólogo, mas não na lista de estados da ADR-009. Decisão registrada
+ na página 2: incluir o estado e atualizar a ADR. Os eventos remarcar_consulta e registrar_ausencia são nomes propostos.
+endlegend
+@enduml
