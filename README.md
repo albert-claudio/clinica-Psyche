@@ -39,6 +39,9 @@ de Psicologia de diferentes áreas de atuação.
 - Matriz de rastreabilidade
 - Plano de qualidade
 
+## Link do Vídeo Pitcch
+ [Assista o vídeo aqui](https://drive.google.com/drive/folders/1c_oGJ3tq8YIZoFu9lJoiCBpFpyC4ACgc?usp=sharing)
+
 ## Disciplina
 
 Modelagem Orientada a Objetos
